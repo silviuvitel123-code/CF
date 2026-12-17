@@ -581,6 +581,23 @@ joacă rolul de backend Supabase fals (rute `/rest/v1`, `/auth/v1`,
 `/storage/v1` tratate direct în handler-ul HTTP) — elimină complet CORS/proxy
 din ecuație.
 
+## Autentificare — resetare parolă
+
+Link „Ai uitat parola?” pe ecranul de login → `authState.mode = "reset"` →
+`sb.auth.resetPasswordForEmail(email, { redirectTo: origin + pathname })`.
+Linkul din email revine în aplicație cu `#...&type=recovery`; hash-ul e citit
+ÎNAINTE de `createClient` (`AUTH_RECOVERY_LINK`), pentru că supabase-js îl
+consumă la inițializare (plus `onAuthStateChange("PASSWORD_RECOVERY")` ca
+plasă de siguranță). În modul `"recovery"`, `render()` afișează ecranul de
+parolă nouă chiar dacă există sesiune — utilizatorul NU intră în aplicație
+până nu salvează parola (`sb.auth.updateUser({ password })`). Link
+expirat (`#error_code=otp_expired`) → formularul de cerere link nou, cu
+mesaj explicit. Depinde de setări din dashboard-ul Supabase, nu din cod:
+Authentication → URL Configuration trebuie să conțină
+`https://ing-assistant.vercel.app` (Site URL sau Redirect URLs), altfel
+linkul trimite la `localhost`; SMTP-ul implicit Supabase are limită mică de
+emailuri/oră.
+
 ## Workflow de deploy
 
 Commit pe branch-ul de lucru → push → merge pe `main` → push. Bump `BUILD`
